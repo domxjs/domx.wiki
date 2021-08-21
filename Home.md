@@ -1,3 +1,3 @@
-Welcome to the plotmap-web wiki!
+## Feature Requests
 
-[Testing](https://github.com/plotmap-org/plotmap-web/wiki/Testing)
+[FR-0](https://github.com/plotmap-org/plotmap-web/wiki/Testing)

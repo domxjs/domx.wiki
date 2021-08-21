@@ -1,9 +1,5 @@
-# Summary
-[summary]: #summary
-
-One paragraph explanation of the feature.
-
 ## Table of Contents
+[Summary](#summary) \
 [Motivation](#motivation) \
 [Guide-level explanation](#guide-level-explanation) \
 [Implementation Details](#implementation-details) \
@@ -12,40 +8,53 @@ One paragraph explanation of the feature.
 [Unresolved Questions](#unresolved-questions) \
 [Future Possibilities](#future-possibilities)
 
-# Motivation
+
+## Summary
+[summary]: #summary
+
+One paragraph explanation of the feature.
+
+
+## Motivation
 [motivation]: #motivation
 
 Why are we doing this? What use cases does it support? What is the expected outcome?
 
-# Guide-level explanation
+
+## Guide-level explanation
 [guide-level-explanation]: #guide-level-explanation
 
 Explain the feature as if it was already included and you were teaching it to another programmer.
 
-# Implementation Details
+
+## Implementation Details
 [implementation-details]: #implementation-details
 
 Explain more fully how the feature will be implemented.
 
-# Drawbacks
+
+## Drawbacks
 [drawbacks]: #drawbacks
 
 Why should we *not* do this?
 
-# Rationale and alternatives
+
+## Rationale and alternatives
 [rationale-and-alternatives]: #rationale-and-alternatives
 
 - Why is this design the best in the space of possible designs?
 - What other designs have been considered and what is the rationale for not choosing them?
 - What is the impact of not doing this?
 
-# Unresolved questions
+
+## Unresolved questions
 [unresolved-questions]: #unresolved-questions
 
 - What questions need to be answered before implementation?
 - What dependencies need to be resolved before implementation?
 
-# Future possibilities
+
+## Future possibilities
 [future-possibilities]: #future-possibilities
 
 - What features are dependent on this feature?

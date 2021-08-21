@@ -22,22 +22,61 @@ It should not require, but work with, the `StateChange` monad.
 ## Motivation
 [motivation]: #motivation
 
-Including a data element more than once.
+Using the HTMLElements as data stores has many advantages, however, a limitation is that a data element can only be used in the dom once. If data needs to be shared with different components, you would either have to pass the data down the tree or devise a way in code to update the data in a different location.
 
-Include multiple data elements of the same type in the dom.
-Create a single root state tree.
-Work well with RDT logging.
+Also, if using more than one data element there is currently not a way to see the entire state tree. Being able to track a global / root state tree can be bennificial for debugging, rdt logging, and also enable caching patterns and state snapshopts.
 
+### Acceptance Critera
+ - [ ] Include multiple data elements of the same type in the dom.
+ - [ ] Support "instance" data storage (keep state trees separate for user.1 vs user.2)
+ - [ ] Work with RDT logging
+ - [ ] Work with but not require the StateChange monad.
+ - [ ] Include decorators but do not rely on decorators (include non-decorator support)
 
 
 ## Guide-level explanation
 [guide-level-explanation]: #guide-level-explanation
 
+### Baisic Usage
+Expected usage would be to use the `@stateName` decorator to declare the global state name.
 ```js
-RootState.define("name", element, stateOptions);
+@stateName("todos")
+class TodoData extends EventMap(HTMLElement) { }
+```
+
+State options can be passed to define the state property name and change event name.
+This example shows the default values for `prop` and `changeEventName`.
+```js
+@stateName("todos", {
+    prop: "state",
+    changeEventName: "state-changed"
+})
+class TodoData extends EventMap(HTMLElement) { }
+```
+
+Decorators do not need to be used but would require a call to register the data element with `RootState`.
+```js
+class TodoData extends EventMap(HTMLElement) {
+    static stateName = "todos";
+    static stateOptions = {
+        prop: "state",
+        changeEventName: "state-changed"
+    };
+}
+RootState.register(element);
+```
+
+And / or possibly
+```js
+class TodoData extends EventMap(HTMLElement) { }
+RootState.define("todos", TodoData, stateOptions);
+```
+
+### Internal Usage
+To capture and expose the root state a `get` and `set` method will be available
+```js
 RootState.get(element);
 RootState.set(element, state);
-@stateName("name", stateOptions)
 ```
 
 ## Implementation Details

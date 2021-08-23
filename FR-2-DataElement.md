@@ -43,8 +43,13 @@ Also, if using more than one data element there is currently not a way to see th
 ### Basic Usage
 ```js
 import {DataElement, customDataElement, dataProperty} from "@plotmap/DataElement";
+
 @customDataElement("user-data")
 class UserData extends DataElement {
+
+    // state is the default data property
+    // so tagging it with the decorator is only
+    // needed if there are more than one
     @dataProperty()
     state = {};
 
@@ -61,7 +66,9 @@ class UserData extends DataElement {
 Decorators are not required
 ```js
 import {DataElement, customDataElements} from "@plotmap/DataElement";
+
 class UserData extends DataElement {
+
     dataProperties = {
         state: { changeEvent: "state-changed" },
         userState: { changeEvent: "user-state-changed" }
@@ -76,10 +83,13 @@ customDataElements.define("user-data", UserData);
 ### Instance Data
 The DataElement base class will look for a `stateId` property. If it exists it will
 store the state data in its own slot in the root state tree.
+
 ```js
 import {DataElement, customDataElement} from "@plotmap/DataElement";
+
 @customDataElement("user")
 class UserData extends DataElement {
+
     stateId;
 }
 ```
@@ -87,8 +97,10 @@ class UserData extends DataElement {
 This could also be defined by using the `customDataElement` decorator or a `stateId` decorator.
 ```js
 import {DataElement, customDataElement, stateId} from "@plotmap/DataElement";
+
 @customDataElement("user", {stateIdProperty: "userId"})
 class UserData extends DataElement {
+
     @stateId()
     userId;
 }
@@ -97,7 +109,9 @@ class UserData extends DataElement {
 Or without a decorator
 ```js
 class UserData extends DataElement {
+
     static stateIdProperty = "userId";
+
     userId;
 }
 customDataElements.define("user-data", UserData);
@@ -113,9 +127,12 @@ these two custom elements share the same user-data element
 ```js
 @customElement("user-card")
 class UserCard extends LitElement {
+
     @property({type:number})
     id;
+
     state = UserData.defaultState;
+
     render() {
         return html`
             <user-data user-id="${this.id}" @user-changed="${linkProp("user", "state")}"/>
@@ -129,9 +146,12 @@ class UserCard extends LitElement {
 ```js
 @customElement("user-avatar")
 class UserCard extends LitElement {
+
     @property({type:number})
     id;
+    
     state = UserData.defaultState;
+    
     render() {
         return html`
             <user-data user-id="${this.id}" @user-changed="${linkProp("user", "state")}"/>

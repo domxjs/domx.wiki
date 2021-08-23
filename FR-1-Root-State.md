@@ -1,6 +1,7 @@
 ## Table of Contents
 [Summary](#summary) \
 [Motivation](#motivation) \
+[Acceptance Criteria](#acceptance-criteria) \
 [Guide-level explanation](#guide-level-explanation) \
 [Implementation Details](#implementation-details) \
 [Drawbacks](#drawbacks) \
@@ -12,90 +13,116 @@
 ## Summary
 [summary]: #summary
 
+**Much of this has now transferred to [FR 2 DataElement](FR-2-DataElement) - RootState is still valid but much more paired down - needs a rewrite**
+
 Create a `RootState` module that can be used to sync state between data elements that are included in the DOM more than once.
-
-This will also support including multiple instances of the same data element, e.g. user-1, user-2, and keep those state trees separate.
-
-It should not require, but work with, the `StateChange` monad.
 
 
 ## Motivation
 [motivation]: #motivation
 
-Using the HTMLElements as data stores has many advantages, however, a limitation is that a data element can only be used in the dom once. If data needs to be shared with different components, you would either have to pass the data down the tree or devise a way in code to update the data in a different location.
+This feature was started as a way to share data between data elements which evolved into
+[FR 2 DataElement](FR-2-DataElement).
 
-Also, if using more than one data element there is currently not a way to see the entire state tree. Being able to track a global / root state tree can be bennificial for debugging, rdt logging, and also enable caching patterns and state snapshopts.
+A RootState is required to implement a base DataElement class to be able to store data accross data elements.
 
-### Acceptance Critera
- - [ ] Include multiple data elements of the same type in the dom.
- - [ ] Support "instance" data storage (keep state trees separate for user.1 vs user.2)
- - [ ] Work with RDT logging
- - [ ] Work with but not require the StateChange monad.
- - [ ] Include decorators but do not rely on decorators (include non-decorator support)
-
+## Acceptance Criteria
+[acceptance-criteria]: #acceptance-criteria
+ - [ ] Set and get global state data.
 
 ## Guide-level explanation
 [guide-level-explanation]: #guide-level-explanation
 
-### Baisic Usage
-Expected usage would be to use the `@stateName` decorator to declare the global state name.
-```js
-@stateName("todos")
-class TodoData extends EventMap(HTMLElement) { }
-```
-
-State options can be passed to define the state property name and change event name.
-This example shows the default values for `prop` and `changeEventName`.
-```js
-@stateName("todos", {
-    prop: "state",
-    changeEventName: "state-changed"
-})
-class TodoData extends EventMap(HTMLElement) { }
-```
-
-Decorators do not need to be used but would require a call to register the data element with `RootState`.
-```js
-class TodoData extends EventMap(HTMLElement) {
-    static stateName = "todos";
-    static stateOptions = {
-        prop: "state",
-        changeEventName: "state-changed"
-    };
-}
-RootState.register(element);
-```
-
-And / or possibly
-```js
-class TodoData extends EventMap(HTMLElement) { }
-RootState.define("todos", TodoData, stateOptions);
-```
-
-### Internal Usage
+### Basic Usage
 To capture and expose the root state a `get` and `set` method will be available
 ```js
-RootState.get(element);
-RootState.set(element, state);
+// Should this just be a state string?
+// Leaning towards this since the set method is cleaner.
+RootState.get("todos-data.state");
+RootState.get("user-data.user.1234");
+RootState.set("user-data.user.1234", {/**/});
+// Or 
+RootState.get("user-data", "user", "1234");
+RootState.set("user-data", "user", "1234", {}); // - last property is state
+//
+RootState.get() // would return the full root tree
+RootState.set({}) // would set the full root tree
 ```
 
 ## Implementation Details
 [implementation-details]: #implementation-details
 
-Will need to update how `StateChange` gets its metadata.
 
+### Example Code
+This won't work but should provide an idea.
+```js
+const rootState = {};
+
+RootState.get = (key) => {
+    const value = key.split(".").reduce((prop, state) => {
+        return state ? state[prop] : null;
+    }, rootState);
+
+    return value;
+};
+
+RootState.set = (key, state) => {
+    let currentState = rootState;
+    key.split(".").forEach((prop) => {
+        currentState = currentState[prop] || {};
+    });
+    currentState = state;
+};
+```
+
+### Example state tree
+```js
+let state = {
+    "users-data": {
+        state: { }
+    },
+    // instance data
+    "user-data": {
+        state: {
+            1234: {},
+            2345: {}
+        }
+    },
+    // instance data with named state property
+    "item-data": {
+        items: {
+            1234: {}
+        }
+    }
+};
+
+// example using the todo app data
+let state = {
+    "todo-data": {
+        state: {
+            todoItems: [],
+            doneItems: [],
+            images: {
+                isLoading: false,
+                urls: []
+            }
+        }
+    }
+};
+```
 
 
 ## Drawbacks
 [drawbacks]: #drawbacks
 
-It is important for the implementation to not add complexity to the simple data component pattern.
+- Extra complexity.
 
 
 ## Rationale and alternatives
 [rationale-and-alternatives]: #rationale-and-alternatives
 
 - Why is this design the best in the space of possible designs?
+  - It supports all possible state structures supporting data elements.
 - What other designs have been considered and what is the rationale for not choosing them?
 - What is the impact of not doing this?
 
@@ -111,5 +138,7 @@ It is important for the implementation to not add complexity to the simple data 
 [future-possibilities]: #future-possibilities
 
 - What features are dependent on this feature?
+  - [FR 2 DataElement](FR-2-DataElement)
 - List any out of scope ideas.
+  - Caching data
 

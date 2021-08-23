@@ -1,4 +1,6 @@
 ## Feature Requests
 
-- [FR 1 Root State](https://github.com/plotmap-org/plotmap-web/wiki/FR-1-Root-State)
+- [FR 1 Root State](FR-1-Root-State)
+- [FR 2 DataElement](FR-2-DataElement)
+
 

@@ -1,6 +1,7 @@
 ## Table of Contents
 [Summary](#summary) \
 [Motivation](#motivation) \
+[Acceptance Criteria](#acceptance-criteria) \
 [Guide-level explanation](#guide-level-explanation) \
 [Implementation Details](#implementation-details) \
 [Drawbacks](#drawbacks) \
@@ -20,6 +21,9 @@ One paragraph explanation of the feature.
 
 Why are we doing this? What use cases does it support? What is the expected outcome?
 
+### Acceptance Critera
+[acceptance-criteria]: #acceptance-criteria
+ - [ ] List of acceptance criteria.
 
 ## Guide-level explanation
 [guide-level-explanation]: #guide-level-explanation

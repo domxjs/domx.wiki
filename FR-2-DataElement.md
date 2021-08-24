@@ -54,8 +54,8 @@ class UserData extends DataElement {
     state = {};
 
     // can support more than one data property and set the change event name
-    @dataProperty({changeEvent: "user-state-changed"})
-    userState: {};
+    @dataProperty({changeEvent: "user-changed"})
+    user: {};
 }
 ```
 - `DataElement` hooks up events to sync data properties with RootState.
@@ -71,11 +71,11 @@ class UserData extends DataElement {
 
     dataProperties = {
         state: { changeEvent: "state-changed" },
-        userState: { changeEvent: "user-state-changed" }
+        user: { changeEvent: "user-changed" }
     };
 
     state = {};
-    userState = {};
+    user = {};
 }
 customDataElements.define("user-data", UserData);
 ```
@@ -87,7 +87,7 @@ store the state data in its own slot in the root state tree.
 ```js
 import {DataElement, customDataElement} from "@plotmap/DataElement";
 
-@customDataElement("user")
+@customDataElement("user-data")
 class UserData extends DataElement {
 
     stateId;
@@ -98,7 +98,7 @@ This could also be defined by using the `customDataElement` decorator or a `stat
 ```js
 import {DataElement, customDataElement, stateId} from "@plotmap/DataElement";
 
-@customDataElement("user", {stateIdProperty: "userId"})
+@customDataElement("user-data", {stateIdProperty: "userId"})
 class UserData extends DataElement {
 
     @stateId()
@@ -151,7 +151,7 @@ class UserCard extends LitElement {
     id;
     
     state = UserData.defaultState;
-    
+
     render() {
         return html`
             <user-data user-id="${this.id}" @user-changed="${linkProp("user", "state")}"/>
@@ -167,24 +167,92 @@ class UserCard extends LitElement {
 [implementation-details]: #implementation-details
 
 
-### Registration Algorythm
+### Registration Algorythm - [REVIEW]
 Override connected callback
 ```js
 class DataElement extends EventMap(HTMLElement) {
     connectedCallback() [
         super.connectedCallback();
-         // 1. Check for state in RootState
+         // 1. Figure out what state paths and events to fire
+         // 2. Hook into middleware so RDT logging can know
+         // 3. Check for state in RootState
+         // 4. Hook up local and global events
+
+         // for each dataProperty set the initial state
          RootState.get(this)
     ]
 }
 ```
+**Local Event**
+e.g. Listen to "state-change" on the element itself.
+Handler:
+If NOT event.detail.isSyncUpdate
+Then:
+    Set this elements state using RootState.set
+    And trigger: "global-${changeEventName}" detail: {sourceElement:this}
+
+
+**Global Event**
+e.g. Listen to "global-state-change" on the window.
+Handler:
+If event.detail.sourceElement is not this element
+Then:
+    Set this elements state property using RootState.get
+    And trigger: ${changeEventName} detail: {isSyncUpdate: true}
+
+isSyncUpdate informs that we are just reseting the state for syncing purposes
+
 
 
 
 ### StateChange Update
 Will need to update how `StateChange` gets its metadata.
 Currently `StateChange` gets its metadata from options in the constructor or `of` lifting function.
+
 This will need to be modified.
+
+The proposed change above is to declare data properties using
+```js
+class SomeDataElement extends DataElement {
+    static dataProperties: {
+        state: {
+            changeEvent: "state-changed"
+        }
+    }
+}
+```
+Using `StateChange.of(this)` will still work but not be ideal for a non-default property.
+```js
+// here there is no property defined
+StateChange.of(this, SomeDataElement.dataProperties.state);
+
+// this is too manual and require updating multiple bits if changing the state property
+StateChange.of(this, {
+    property: "state",
+    changeEvent: "state-changed"
+});
+
+// this may work; the changeEvent would be derrived here tacking on "-changed"
+// but this may be awkward if using a state property such as
+// "userData" since the ideal event name would be "user-data-changed"
+StateChange.of(this, "user");
+
+// a final solution would be if passing a string such as "userData"
+// have state change look up element.constructor.dataProperties["userData"].changeEvent
+// then fall back to "userData-changed" if not found.
+```
+#### Proposed event name lookup
+Using the last suggestion from above...
+```js
+const constructor = (element, options) => {
+    // if options is a string then look up
+    const changeEvent = element.constructor.dataProperties?.["userData"]?.changeEvent || 
+        options.changeEvent;
+```
+#### Proposed Meta Data Property Name Changes
+A better naming scheme would be to use "property" and "changeEvent"
+over "prop" and "changeEventName".
+
 ```js
 class StateChange {
     constructor(property, changeEvent) {
@@ -197,18 +265,48 @@ class StateChange {
     }
 }
 ```
-If using the `DataElement` approach this may need to be different if supporting more than one dataProperty
+
+
+### EventMap Update
+The DataElement will need to set stopImmediatePropagation to true so that it can
+handle the global synchronization updates and so that multiple instances of a DataElement
+will not handle the same event.
+
 ```js
-StateChange.of(this, {property: "state", changeEvent: "state-changed"});
-// or
-StateChange.of(this, "state");
-// would look for
-element[stateName]
-element[`${stateName}ChangeEvent`] = "state-changed"
+@eventsListenAt("window", {stopImmediatePropagation: true})
+class SomeDataElement extends EventMap(HTMLElement) {
+    
+    static eventsStopImmediatePropagation = true;
+    static eventsStopPropagation = true;
+
+    @event("some-dom-event", { stopImmediatePropagation: true})
+    someDomEvent() {
+
+    }
+}
 ```
+The default behavior remains the same which is to stopPropagation.
+The above code details how a user can now change that to be false or use
+stopImmediatePropagation. And can do this for the entire class as well 
+as individual events.
+
+This also allows for the DataElement to simply set the static eventsStopImmediatePropagation to true. 
+
+Confirmed this does work with accessing a static property on a base class using
+`element.constructor.staticProperty`.
 
 
-### React Dev Tools
+
+
+
+### Middleware [DEFINE]
+Will need middleware on ConnectedCallback, DisconnectedCallback, and when changing State.
+Could this work with and without StateChange?
+
+
+
+
+### React Dev Tools [DEFINE]
 Work out ways this could work.
  - Storing a pointer to every data element that is currently connected in the DOM
  along with its state path.

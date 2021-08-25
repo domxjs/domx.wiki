@@ -69,7 +69,7 @@ import {DataElement, customDataElements} from "@plotmap/DataElement";
 
 class UserData extends DataElement {
 
-    dataProperties = {
+    static dataProperties = {
         state: { changeEvent: "state-changed" },
         user: { changeEvent: "user-changed" }
     };
@@ -101,7 +101,8 @@ import {DataElement, customDataElement, stateId} from "@plotmap/DataElement";
 @customDataElement("user-data", {stateIdProperty: "userId"})
 class UserData extends DataElement {
 
-    @stateId()
+    // may be preferred but causes an extra import
+    @stateId() // naming stateId, dataId, instanceId, dataInstanceId
     userId;
 }
 ```
@@ -166,6 +167,20 @@ class UserCard extends LitElement {
 ## Implementation Details
 [implementation-details]: #implementation-details
 
+### Registering a DataElement
+```js
+@customDataElement("some-data-element")
+class SomeDataElement { /*...*/ }
+// or
+customDataElements.define("some-data-element", SomeDataElement);
+
+// registeres the custom element
+customElements.define("some-data-element", SomeDataElement);
+// and adds a __elementName property to the constructor
+class SomeDataElement {
+    static __elementName: "some-data-element"
+}
+```
 
 ### Registration Algorythm - [REVIEW]
 Override connected callback
@@ -173,6 +188,19 @@ Override connected callback
 class DataElement extends EventMap(HTMLElement) {
     connectedCallback() [
         super.connectedCallback();
+        /**
+         * Determine the stateIdProperty and the current stateId value
+         * 
+         * for each dataProperty need to record: statePath and change event
+         * // create this from the static property
+         * dataProperties = {
+         *    ...dataProperties.state,
+         *    statePath: "elementName.propertyName.{stateId}"
+         * }
+         * 
+         * Middleware will have the dataProperties, elementName, and element
+         */
+
          // 1. Figure out what state paths and events to fire
          // 2. Hook into middleware so RDT logging can know
          // 3. Check for state in RootState
@@ -180,6 +208,9 @@ class DataElement extends EventMap(HTMLElement) {
 
          // for each dataProperty set the initial state
          RootState.get(this)
+         // if this is null then use the state property
+         // on this element and set it in RootState
+         // would need to do this for every data property.
     ]
 }
 ```
@@ -205,13 +236,12 @@ isSyncUpdate informs that we are just reseting the state for syncing purposes
 
 
 
-### StateChange Update
-Will need to update how `StateChange` gets its metadata.
+### StateChange Update 
 Currently `StateChange` gets its metadata from options in the constructor or `of` lifting function.
 
-This will need to be modified.
+This may need to be modified.
 
-The proposed change above is to declare data properties using
+The proposed addition above is to declare data properties using
 ```js
 class SomeDataElement extends DataElement {
     static dataProperties: {
@@ -248,21 +278,8 @@ const constructor = (element, options) => {
     // if options is a string then look up
     const changeEvent = element.constructor.dataProperties?.["userData"]?.changeEvent || 
         options.changeEvent;
-```
-#### Proposed Meta Data Property Name Changes
-A better naming scheme would be to use "property" and "changeEvent"
-over "prop" and "changeEventName".
-
-```js
-class StateChange {
-    constructor(property, changeEvent) {
-        const { prop, changeEventName} = this.constructor.stateOptions ||
-            {prop: "state", changeEventName: "state-changed"};
-        
-        if (!prop || !changeEventName) {
-            throw new Error("stateOptions prop and changeEventName must both be defined.");
-        }
-    }
+    // otherwise tack on "-changed"
+    // if options is an object, proceed as normal
 }
 ```
 
@@ -299,20 +316,86 @@ Confirmed this does work with accessing a static property on a base class using
 
 
 
-### Middleware [DEFINE]
+### Middleware [REVIEW]
 Will need middleware on ConnectedCallback, DisconnectedCallback, and when changing State.
 Could this work with and without StateChange?
 
-
-
-
-### React Dev Tools [DEFINE]
-Work out ways this could work.
- - Storing a pointer to every data element that is currently connected in the DOM
- along with its state path.
- - Storing off the global events and state paths for each DataElement currently connected in the DOM.
 ```js
-// example code...
+interface DataElementMetaData {
+    elementName: string,
+    element: HTMLElement,
+    dataProperties: Array
+};
+
+DataElement.useConnectedCallback = (meta:DataElementMetaData) => next => {};
+DataElement.useDisconnectedCallback = (element:HTMLElement) => next => {};
+```
+
+### React Dev Tools [REVIEW]
+
+```js
+const connectedElements = [];
+
+// withStateChange: true is the default
+export const applyDataElementRdtLogging = ({withStateChange: true}) => {
+
+    // first create the devToolsInstance. Use the page title?
+    // Or use DataElementRdtLogger?
+
+    DataElement.useConnectedCallback = meta => next => {
+        connectedElements.push(meta);
+        next();
+    };
+
+    DataElement.useConnectedCallback = element => next => {
+        // remove element from connectedElements
+        next();
+    };
+
+    // if withStateChange true
+    StateChange.applyNextMiddleware(stateChange  => next => state:any => {
+        const result = next(state);
+        // stateChange.meta.property/changeEvent/element
+        // with this should know what state to set globally
+        // and send to dev tools
+        hasDevTools() && logToDevTools(stateChange, next, result);
+        return result;
+    });
+
+    // if withStateChange false
+    // will want to add an event handler for "state-change"
+    // then log that with "element-name.state-change"
+    // this would have to be attached first and not stop propagation
+
+    // to update RootState from dev tools
+    // listener can then loop through all connectedElements
+    // and set state on each using the changeEvent detail.isSyncUpdate = true
+}
+
+
+```
+
+### Handle stateId Change
+This may be out of scope and perhaps not neccessary, but this is an option on how to handle the stateId change.
+```js
+class DataElement extends HTMLElement {
+    connectedCallback() {
+        super.connectedCallback()
+        connectedCallback(this);
+    }
+    disconnectedCallback() {
+        super.disconnectedCallback();
+        disconnectedCallback(this);
+    }
+    attributeChangedCallback(name, oldValue, newValue) {
+        // call super first or last here?
+        super.attributeChangedCallback(name, oldValue, newValue);
+        if (this.constructor.stateIdProperty === name && this.constructor.dataProperties[name]) {
+            disconnectedCallback(this);
+            connectedCallback(this);
+        }
+    }
+}
 ```
 
 

@@ -185,6 +185,7 @@ class SomeDataElement {
 ### Registration Algorythm - [REVIEW]
 Override connected callback
 ```js
+const stateRefs = {};
 class DataElement extends EventMap(HTMLElement) {
     connectedCallback() [
         super.connectedCallback();
@@ -201,16 +202,17 @@ class DataElement extends EventMap(HTMLElement) {
          * Middleware will have the dataProperties, elementName, and element
          */
 
-         // 1. Figure out what state paths and events to fire
-         // 2. Hook into middleware so RDT logging can know
-         // 3. Check for state in RootState
-         // 4. Hook up local and global events
+        // keep track of who is using state for each state path
+        stateRefs[statePath] = stateRefs[statePath] ? stateRefs[statePath]+1 : 0;
+        // decrease the ref count on disconnect and if 0 then delete the item from RootState
 
          // for each dataProperty set the initial state
          RootState.get(this)
          // if this is null then use the state property
          // on this element and set it in RootState
          // would need to do this for every data property.
+
+         // Hook up global and local events (see below)
     ]
 }
 ```
@@ -371,9 +373,8 @@ export const applyDataElementRdtLogging = ({withStateChange: true}) => {
     // listener can then loop through all connectedElements
     // and set state on each using the changeEvent detail.isSyncUpdate = true
 }
-
-
 ```
+
 
 ### Handle stateId Change
 This may be out of scope and perhaps not neccessary, but this is an option on how to handle the stateId change.

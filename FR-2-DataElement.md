@@ -286,36 +286,12 @@ const constructor = (element, options) => {
 ```
 
 
-### EventMap Update
-The DataElement will need to set stopImmediatePropagation to true so that it can
-handle the global synchronization updates and so that multiple instances of a DataElement
-will not handle the same event.
+### EventMap Usage
+Will need to set the static property `eventsStopImmediatePropagation` on the HTMLElement.
 
-```js
-@eventsListenAt("window", {stopImmediatePropagation: true})
-class SomeDataElement extends EventMap(HTMLElement) {
-    
-    static eventsStopImmediatePropagation = true;
-    static eventsStopPropagation = true;
+The DataElement will need to set stopImmediatePropagation to true so that it can handle the global synchronization updates and so that multiple instances of a DataElement will not handle the same event.
 
-    @event("some-dom-event", { stopImmediatePropagation: true})
-    someDomEvent() {
-
-    }
-}
-```
-The default behavior remains the same which is to stopPropagation.
-The above code details how a user can now change that to be false or use
-stopImmediatePropagation. And can do this for the entire class as well 
-as individual events.
-
-This also allows for the DataElement to simply set the static eventsStopImmediatePropagation to true. 
-
-Confirmed this does work with accessing a static property on a base class using
-`element.constructor.staticProperty`.
-
-
-
+See: [FR-3 EventMap Propagation](FR-3-EventMap-Propagation)
 
 
 ### Middleware [REVIEW]
@@ -419,8 +395,11 @@ It is important for the implementation to not add complexity to the simple data 
 [unresolved-questions]: #unresolved-questions
 
 - What questions need to be answered before implementation?
-  - How to re-hydrate the individual data elements when being updated from React Dev Tools
+  - [ ] How to re-hydrate the individual data elements when being updated from React Dev Tools
 - What dependencies need to be resolved before implementation?
+  - [ ] [FR-1 Root State](FR1-Root-State)
+  - [ ] [FR-3 EventMap Propagation](FR-3-EventMap-Propagation)
+
 
 
 ## Future possibilities

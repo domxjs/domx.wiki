@@ -5,7 +5,7 @@
 [Guide-level explanation](#guide-level-explanation) \
 [Implementation Details](#implementation-details) \
 [Drawbacks](#drawbacks) \
-[Unresolved Questions](#unresolved-questions) \
+[Unresolved Questions](#unresolved-questions)
 
 
 ## Summary

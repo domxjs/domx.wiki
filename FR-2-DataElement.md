@@ -237,55 +237,6 @@ isSyncUpdate informs that we are just reseting the state for syncing purposes
 
 
 
-
-### StateChange Update 
-Currently `StateChange` gets its metadata from options in the constructor or `of` lifting function.
-
-This may need to be modified.
-
-The proposed addition above is to declare data properties using
-```js
-class SomeDataElement extends DataElement {
-    static dataProperties: {
-        state: {
-            changeEvent: "state-changed"
-        }
-    }
-}
-```
-Using `StateChange.of(this)` will still work but not be ideal for a non-default property.
-```js
-// here there is no property defined
-StateChange.of(this, SomeDataElement.dataProperties.state);
-
-// this is too manual and require updating multiple bits if changing the state property
-StateChange.of(this, {
-    property: "state",
-    changeEvent: "state-changed"
-});
-
-// this may work; the changeEvent would be derrived here tacking on "-changed"
-// but this may be awkward if using a state property such as
-// "userData" since the ideal event name would be "user-data-changed"
-StateChange.of(this, "user");
-
-// a final solution would be if passing a string such as "userData"
-// have state change look up element.constructor.dataProperties["userData"].changeEvent
-// then fall back to "userData-changed" if not found.
-```
-#### Proposed event name lookup
-Using the last suggestion from above...
-```js
-const constructor = (element, options) => {
-    // if options is a string then look up
-    const changeEvent = element.constructor.dataProperties?.["userData"]?.changeEvent || 
-        options.changeEvent;
-    // otherwise tack on "-changed"
-    // if options is an object, proceed as normal
-}
-```
-
-
 ### EventMap Usage
 Will need to set the static property `eventsStopImmediatePropagation` on the HTMLElement.
 
@@ -399,7 +350,6 @@ It is important for the implementation to not add complexity to the simple data 
 - What dependencies need to be resolved before implementation?
   - [ ] [FR-1 Root State](FR1-Root-State)
   - [ ] [FR-3 EventMap Propagation](FR-3-EventMap-Propagation)
-
 
 
 ## Future possibilities

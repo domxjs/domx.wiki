@@ -16,7 +16,7 @@ When develpoing, work on the branch for the specific package.
   - [ ] Check root readme, changelog, and package.json version 
 - [ ] Merge back into master 
 - [ ] Add release to git (add changelog notes for the specific release) 
-- [ ] Publish any new packages
+- [ ] Publish new packages and update dependent packages
 
 
 ## Adding a package 

@@ -1,18 +1,14 @@
 
 
 ## Router Fallout [Review]
+[ ] Manually test all features
 
-[ ] document this.dispatchChange(prop, change);
-
-[ ] Provide logging for things such as events being hooked up and data properties too?
+[ ] Logging
+Provide logging for things such as events being hooked up and data properties too?
 Doesn't EventMap use Logger?
 
-[ ] After Router Done
-Update all packages
-	DataElement.dispatchChange
-Update Router diagram to match any changes
-	Remove root route mention
-	RouteData - addRoute => can trigger change if route matches
+[ ] Document `this.dispatchChange(prop, change);`
+
 
 [ ] Decorator update
 Move decorators to a separate file
@@ -21,6 +17,19 @@ Update decorator documentation to mention typescript
 [ ] Add a middleware.ts to DataElement for event logging and RDT
 
 [ ] Switch rdt logging to be el.stateId.stateProp (over el.stateProp.stateId)
+
+[ ] Router unit tests
+
+
+[ ] After Router Done
+Update all packages
+	DataElement.dispatchChange
+Update Router diagram to match any changes
+	Remove root route mention
+	RouteData - addRoute => can trigger change if route matches
+
+
+## Future Features
 
 [ ] Route element caching - design is in place
 
@@ -34,7 +43,7 @@ Also, can create an element:
 It will be removed from the dom on window@location-changed
 .parentRoute is for use with subrouting so a not found can be handled more locally
 
-[ ] use import maps to support automatically calling named imports for lazy loading
+[ ] Use import maps to support automatically calling named imports for lazy loading
 
 
 

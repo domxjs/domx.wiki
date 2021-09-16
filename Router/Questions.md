@@ -1,0 +1,50 @@
+## Next Steps
+
+Create a diagram - drawio?
+Create the demo project and the Router package
+Get started
+
+
+## Scenarios for .drawio
+### User clicks on link how do elements get created and destroyed
+How does this work in dev tools? \
+It should work fine because it is driven by the state change in DomxLocation
+
+> 1. `Router` handles body clicks
+> 2. Tests all parent routes
+> 3. If matches prevents default and uses Router.pushState
+> 4. Triggers location-changed with sourceElement
+> 5. `DomxLocation` parses the location and triggers location-changed on itself
+`DomxRoute` picks up the sourceElement from the location-changed event
+> 6. All `DomxRouteData` elements recieve the event and update their state
+which includes `matches`, `tail`, `routeData`, `queryParams`
+> 7. `DomxRoute` - see routeStateChanged
+
+
+### How do queryParams propagate down / up?
+> Down is easy, they get put on the element when the location changes
+> Up? use replaceUrlParams? this would push the params on the url then trigger location-changed
+- dev tools? should work
+
+
+### Page is navigated to from the browser
+   - how does state get initialized
+   - Easy enough, the `Router` will do this on initialization
+   - test the routes and triggers location-changed
+   - dev tools? its initial state
+
+
+### A subroute is activated
+   - How does this work in dev tools?
+Should work as normal
+Could add a hide-when-tail boolean property to DomxRoute
+in case the sub route takes over the entire page
+
+### A subroute is changed
+Same as above
+   - How does this work
+   - How does this work in dev tools?
+ 
+
+page init
+dev tools push

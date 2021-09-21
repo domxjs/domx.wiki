@@ -1,5 +1,7 @@
-
 ## Router Fallout
+
+Work identified while working on the router FR#16
+
 [X] Switch rdt logging to be el.stateId.stateProp (over el.stateProp.stateId)
 
 [X] Manually test all features

@@ -1,6 +1,6 @@
 ## Router Fallout
 
-Work identified while working on the router FR#16
+Work identified while working on the router [FR#16](https://github.com/domxjs/domx/issues/16)
 
 [X] Switch rdt logging to be el.stateId.stateProp (over el.stateProp.stateId)
 

@@ -45,6 +45,30 @@ Same as above
    - How does this work
    - How does this work in dev tools?
  
+## Route Not Found
+There are three types of not-found behaviors all of them monitor location-changed using the domx-location.
+They also only have an element and an append-to attribute.
 
-page init
-dev tools push
+1. If declared in the root document, when location changes, it selects all domx-route elements in the DOM
+and if none matches it shows itself. It also monitors the route-not-found event and prevents default.
+If a not-found route is not declared in the root document the link clicks will not be prevented (which in some cases may be desireable)
+
+2. If the element is inside a custom element, when the location changes, it selects all sibling routes within the shadow root (but not routes within routes) to see if none match.
+
+3. If the element is an inline subroute it monitors checks the parents active state on location change and if active, then checks all sibling routes to see if none match.
+
+
+```html
+<domx-route-not-found element="foo-bar">
+
+<domx-route
+   pattern="/docs"
+>
+   <domx-route
+      pattern="/readme"
+   ></domx-route>
+   
+   <domx-route-not-found element="docs-not-found" append-to="body"></domx-route-not-found>
+</domx-route>
+```
+
